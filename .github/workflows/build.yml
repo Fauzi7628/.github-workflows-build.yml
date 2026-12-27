@@ -21,7 +21,7 @@ jobs:
           scripts/config --file out/.config -e TCP_CONG_ADVANCED -e TCP_CONG_BBR -e NET_SCH_FQ
           scripts/config --file out/.config -e KPROBES -e KPROBE_EVENTS -e KSU -e KSU_KPROBE_HOOKS
           make $M olddefconfig
-          grep -E "HZ=|UCLAMP|PERFORMANCE|ZRAM|LZ4|DEADLINE|BFQ|BBR" out/.config
+          grep -E "HZ=|UCLAMP|SCHEDUTIL|ZRAM|LZ4|DEADLINE|BFQ|BBR" out/.config
           make -j$(nproc) $M
       - run: |
           git clone --depth=1 https://github.com/osm0sis/AnyKernel3 ak
