@@ -12,6 +12,14 @@ jobs:
           cd k
           M="O=out ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi-"
           make $M earth_defconfig
+          scripts/config --file out/.config -d HZ_250 -d HZ_350 -e HZ_450
+          scripts/config --file out/.config -e UCLAMP_TASK -e UCLAMP_TASK_GROUP
+          scripts/config --file out/.config -e CPU_FREQ_GOV_PERFORMANCE -e CPU_FREQ_DEFAULT_GOV_PERFORMANCE
+          scripts/config --file out/.config -e ZRAM -e CRYPTO_LZ4
+          scripts/config --file out/.config -e MQ_IOSCHED_DEADLINE -e IOSCHED_BFQ
+          scripts/config --file out/.config -e TCP_CONG_ADVANCED -e TCP_CONG_BBR -e NET_SCH_FQ
+          make $M olddefconfig
+          grep -E "HZ=|UCLAMP|PERFORMNCE|ZRAM|LZ4|DEADLINE|BFQ|BBR" out/.config
           make -j$(nproc) $M
       - run: |
           git clone --depth=1 https://github.com/osm0sis/AnyKernel3 ak
