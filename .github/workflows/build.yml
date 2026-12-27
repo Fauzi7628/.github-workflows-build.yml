@@ -10,6 +10,7 @@ jobs:
       - run: |
           git clone --depth=1 -b feat/non-oc https://github.com/KyZoneDev/android_kernel_xiaomi_earth.git k
           cd k
+          curl -LSs "https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh" | bash -s legacy
           M="O=out ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi-"
           make $M earth_defconfig
           scripts/config --file out/.config -d HZ_250 -d HZ_350 -e HZ_450
@@ -18,8 +19,9 @@ jobs:
           scripts/config --file out/.config -e ZRAM -e CRYPTO_LZ4
           scripts/config --file out/.config -e MQ_IOSCHED_DEADLINE -e IOSCHED_BFQ
           scripts/config --file out/.config -e TCP_CONG_ADVANCED -e TCP_CONG_BBR -e NET_SCH_FQ
+          scripts/config --file out/.config -e KPROBES -e KPROBE_EVENTS -e KSU -e KSU_KPROBE_HOOKS
           make $M olddefconfig
-          grep -E "HZ=|UCLAMP|PERFORMNCE|ZRAM|LZ4|DEADLINE|BFQ|BBR" out/.config
+          grep -E "HZ=|UCLAMP|PERFORMANCE|ZRAM|LZ4|DEADLINE|BFQ|BBR" out/.config
           make -j$(nproc) $M
       - run: |
           git clone --depth=1 https://github.com/osm0sis/AnyKernel3 ak
