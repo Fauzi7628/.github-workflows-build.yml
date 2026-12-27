@@ -1,0 +1,35 @@
+name: build-kernel
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld llvm bc bison flex libssl-dev libelf-dev gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
+      - run: |
+          git clone --depth=1 -b feat/non-oc https://github.com/KyZoneDev/android_kernel_xiaomi_earth.git k
+          cd k
+          M="O=out ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi-"
+          make $M earth_defconfig
+          make -j$(nproc) $M
+      - run: |
+          git clone --depth=1 https://github.com/osm0sis/AnyKernel3 ak
+          cp k/out/arch/arm64/boot/Image.gz-dtb ak/
+          cat > ak/anykernel.sh <<'EOF'
+          properties() { '
+          kernel.string=earth
+          do.devicecheck=1
+          device.name1=earth
+          '; }
+          BLOCK=boot;
+          IS_SLOT_DEVICE=auto;
+          . tools/ak3-core.sh;
+          dump_boot;
+          write_boot;
+          EOF
+          rm -rf ak/.git ak/README.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kernel-earth
+          path: ak/
