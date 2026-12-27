@@ -8,12 +8,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clang lld llvm bc bison flex libssl-dev libelf-dev gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
       - run: |
-          git clone --depth=1 -b feat/non-oc https://github.com/KyZoneDev/android_kernel_xiaomi_earth.git k
+          git clone --depth=1 -b feat/oc-game-perf https://github.com/KyZoneDev/android_kernel_xiaomi_earth.git k
           cd k
           curl -LSs "https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh" | bash -s legacy
           M="O=out ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi-"
           make $M earth_defconfig
-          scripts/config --file out/.config -d HZ_250 -d HZ_350 -e HZ_450
+          scripts/config --file out/.config -d HZ_100 -d HZ_250 -e HZ_300
           scripts/config --file out/.config -e UCLAMP_TASK -e UCLAMP_TASK_GROUP
           scripts/config --file out/.config -e CPU_FREQ_GOV_PERFORMANCE -e CPU_FREQ_DEFAULT_GOV_PERFORMANCE
           scripts/config --file out/.config -e ZRAM -e CRYPTO_LZ4
